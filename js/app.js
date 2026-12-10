@@ -12,7 +12,28 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const SITUACAO = {
   'alerta-forte': 'Abaixo do C5', alerta: 'Abaixo do C10', normal: 'Normal', destaque: 'Acima do C90', fora: 'Fora da referência',
 };
-const COR = { 'alerta-forte': '#c0392b', alerta: '#d98a00', normal: '#2f8f63', destaque: '#2367b3', fora: '#aab4ae' };
+const COR = { 'alerta-forte': '#b3412f', alerta: '#c08414', normal: '#3b6e57', destaque: '#2f5d8a', fora: '#b9b3a5' };
+const TINTA = '#1f2420', TINTA3 = '#7d857f', FIO = '#e6e2d8';
+
+// Rótulo de cada curva de centil na ponta direita, como nas curvas de crescimento impressas.
+const rotulosCentis = {
+  id: 'rotulosCentis',
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea } = chart;
+    ctx.save();
+    ctx.font = '600 11px "Source Sans 3", system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    chart.data.datasets.forEach((ds, i) => {
+      if (!/^C\d+$/.test(ds.label)) return;
+      const pts = chart.getDatasetMeta(i).data;
+      const ult = pts[pts.length - 1];
+      if (!ult || ult.y < chartArea.top || ult.y > chartArea.bottom) return;
+      ctx.fillStyle = ds.label === 'C50' ? TINTA : TINTA3;
+      ctx.fillText(ds.label, chartArea.right + 6, ult.y);
+    });
+    ctx.restore();
+  },
+};
 
 const estado = { cartas: null, chaves: [], registros: [], prefs: {}, grafico: null, importacao: null };
 
@@ -173,8 +194,10 @@ function grafico(avaliados) {
   const conv = v => converter(v, r.unidade, u);
   const f = faixas(r);
   const serie = p => f.dim.map((d, i) => ({ x: d, y: conv(f.c[p][i]) }));
-  const verde = a => `rgba(31,111,80,${a})`;
-  const banda = (p, fill, cor) => ({ data: serie(p), borderWidth: 0, pointRadius: 0, fill, backgroundColor: cor, label: 'C' + p });
+  const verde = a => `rgba(46,91,69,${a})`;
+  const banda = (p, fill, cor) => ({
+    data: serie(p), borderWidth: 0.8, borderColor: verde(0.45), pointRadius: 0, fill, backgroundColor: cor, label: 'C' + p,
+  });
 
   const visiveis = avaliados.filter(a => a.chave === estado.prefs.chave);
   const outros = avaliados.length - visiveis.length;
@@ -183,14 +206,14 @@ function grafico(avaliados) {
   const trilha = pontos.filter(p => p.a.animal === sel).sort((p, q) => p.x - q.x);
 
   const datasets = [
-    banda(5, false), banda(95, 0, verde(0.12)),
-    banda(10, false), banda(90, 2, verde(0.14)),
-    banda(25, false), banda(75, 4, verde(0.2)),
-    { data: serie(50), borderColor: '#14513a', borderWidth: 2.5, pointRadius: 0, fill: false, label: 'C50' },
+    banda(5, false), banda(95, 0, verde(0.10)),
+    banda(10, false), banda(90, 2, verde(0.11)),
+    banda(25, false), banda(75, 4, verde(0.14)),
+    { data: serie(50), borderColor: '#1f4232', borderWidth: 2.2, pointRadius: 0, fill: false, label: 'C50' },
     {
       type: 'scatter', label: 'vacas', data: pontos,
       pointBackgroundColor: pontos.map(p => sel && p.a.animal !== sel ? 'rgba(150,160,155,.35)' : COR[p.a.classe]),
-      pointBorderColor: 'rgba(255,255,255,.8)', pointBorderWidth: 0.5,
+      pointBorderColor: '#fffefb', pointBorderWidth: 0.8,
       pointRadius: pontos.length > 1500 ? 2 : 3.5, pointHoverRadius: 6,
     },
     {
@@ -206,11 +229,16 @@ function grafico(avaliados) {
     estado.grafico.options.scales.y.max = yMax;
     estado.grafico.update('none');
   } else {
+    Chart.defaults.font.family = '"Source Sans 3", system-ui, sans-serif';
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = TINTA3;
     estado.grafico = new Chart($('#grafico'), {
+      plugins: [rotulosCentis],
       type: 'line',
       data: { datasets },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
+        layout: { padding: { right: 30, top: 4 } },
         interaction: { mode: 'nearest', intersect: true },
         plugins: {
           legend: { display: false },
@@ -226,8 +254,16 @@ function grafico(avaliados) {
           },
         },
         scales: {
-          x: { type: 'linear', min: 0, max: r.dim.length, title: { display: true, text: 'Dias em lactação (DEL)' } },
-          y: { min: 0, max: yMax, title: { display: true, text: `Produção (${u}/dia)` } },
+          x: {
+            type: 'linear', min: 0, max: r.dim.length,
+            title: { display: true, text: 'Dias em lactação (DEL)', color: TINTA, font: { size: 13 } },
+            grid: { color: FIO }, border: { color: TINTA }, ticks: { stepSize: 50 },
+          },
+          y: {
+            min: 0, max: yMax,
+            title: { display: true, text: `Produção (${u}/dia)`, color: TINTA, font: { size: 13 } },
+            grid: { color: FIO }, border: { color: TINTA },
+          },
         },
         onClick: (e, els) => {
           const el = els.find(x => estado.grafico.data.datasets[x.datasetIndex].label === 'vacas');
@@ -253,7 +289,7 @@ function tabelaRegistros(avaliados) {
   const linhas = avaliados.slice(-LIM).reverse().map(a => `<tr>
     <td>${esc(a.animal)}</td><td>${a.paricao ?? '—'}</td><td class="num">${fmt(a.dim, 0)}</td>
     <td class="num">${fmt(converter(a.y, a.unidade, u))} ${u}</td>
-    <td class="num">${a.c.rotulo}</td>
+    <td class="num">${a.c.status === 'fora' ? '—' : a.c.rotulo}</td>
     <td><span class="ponto ${a.classe}"></span><span class="situacao ${a.classe}">${SITUACAO[a.classe]}</span></td>
     <td><button class="x" data-id="${a.id}" title="Excluir">✕</button></td></tr>`).join('');
   $('#tab-registros').innerHTML = avaliados.length
@@ -280,7 +316,7 @@ function tabelaRebanho(avaliados) {
     vacas.map(({ animal, ultimo: a, n }) => `<tr class="clicavel" data-animal="${esc(animal)}" title="Ver na carta">
       <td><strong>${esc(animal)}</strong></td><td>${esc(ref(a.chave).paricao === 'Todas' ? 'todas as parições' : 'parição ' + ref(a.chave).paricao)}</td>
       <td class="num">${fmt(a.dim, 0)}</td><td class="num">${fmt(converter(a.y, a.unidade, u))} ${u}</td>
-      <td class="num">${a.c.rotulo}</td>
+      <td class="num">${a.c.status === 'fora' ? '—' : a.c.rotulo}</td>
       <td><span class="ponto ${a.classe}"></span><span class="situacao ${a.classe}">${SITUACAO[a.classe]}</span></td>
       <td class="num">${n}</td></tr>`).join('') + '</tbody>'
     : '<tbody><tr><td class="nota">Nenhuma vaca lançada.</td></tr></tbody>';

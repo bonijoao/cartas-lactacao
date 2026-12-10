@@ -12,7 +12,12 @@ export function carregar() {
 
 export function salvar(estado) {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify({ registros: estado.registros, prefs: estado.prefs }));
+    // o rebanho de exemplo é só para demonstração: não vai para o armazenamento e some ao recarregar
+    const exemplos = new Set(estado.registros.filter(r => r.exemplo).map(r => r.animal));
+    const registros = estado.registros.filter(r => !r.exemplo);
+    const prefs = { ...estado.prefs };
+    if (exemplos.has(prefs.animal)) prefs.animal = '';
+    localStorage.setItem(CHAVE, JSON.stringify({ registros, prefs }));
   } catch { /* armazenamento cheio ou bloqueado: segue só em memória */ }
 }
 

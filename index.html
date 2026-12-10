@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cartas de Lactação — referência por centis</title>
   <meta name="description" content="Protótipo gratuito de cartas de referência para produção diária de leite por dias em lactação, com modelos GAMLSS.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥛</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23fffefb'/%3E%3Cpath d='M4 42 C9 14 16 8 22 10 S36 20 44 25' fill='none' stroke='%232e5b45' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fontes.css">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-  <header class="topo">
-    <div class="marca">
+  <header class="cabecalho">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" fill="#fffefb" stroke="#1f2420" stroke-width="1.5"/><path d="M6 40 C10 16 16 10 22 12 S36 22 42 26" fill="none" stroke="#2e5b45" stroke-width="2.6"/><path d="M6 42 C10 26 16 20 22 22 S36 30 42 33" fill="none" stroke="#2e5b45" stroke-width="1" opacity=".55"/><path d="M6 37 C10 8 16 2 22 4 S36 14 42 18" fill="none" stroke="#2e5b45" stroke-width="1" opacity=".55"/><circle cx="30" cy="30" r="2.6" fill="#b3412f"/></svg>
+    <div>
       <h1>Cartas de Lactação</h1>
-      <p>Compare a produção das suas vacas com curvas de referência por centis</p>
+      <p class="sub">Onde cada vaca está em relação às vacas de referência, dia a dia da lactação</p>
     </div>
-    <span class="selo">Protótipo · não validado</span>
+    <span class="carimbo">Protótipo · não validado</span>
   </header>
 
   <nav class="abas" role="tablist">
@@ -43,19 +47,21 @@
 
     <!-- CARTA -->
     <section id="aba-carta" class="aba">
-      <div class="cartao">
-        <div class="cartao-topo">
+      <div class="bloco">
+        <div class="bloco-topo">
           <h2 id="titulo-grafico">Carta de referência</h2>
           <label class="inline">Destacar animal
             <select id="sel-animal"><option value="">— nenhum —</option></select>
           </label>
         </div>
+        <p class="lede">As faixas mostram como a produção das vacas de referência se distribui em cada dia de lactação; a linha escura é a mediana. Os pontos são as suas vacas.</p>
         <div class="grafico"><canvas id="grafico"></canvas></div>
         <div class="legenda">
           <span><i class="f95"></i>C5–C95</span>
           <span><i class="f90"></i>C10–C90</span>
           <span><i class="f75"></i>C25–C75</span>
           <span><i class="med"></i>Mediana (C50)</span>
+          <span class="sep" aria-hidden="true"></span>
           <span><i class="pt normal"></i>Normal</span>
           <span><i class="pt alerta"></i>Abaixo do C10</span>
           <span><i class="pt alerta-forte"></i>Abaixo do C5</span>
@@ -72,7 +78,7 @@
     <!-- LANÇAR -->
     <section id="aba-lancar" class="aba" hidden>
       <div class="grade-2">
-        <div class="cartao">
+        <div class="bloco">
           <h2>Lançamento manual</h2>
           <p class="nota">Para acompanhar dia a dia: informe a vaca, os dias em lactação (DEL) e a produção do dia.</p>
           <form id="form-registro" class="form">
@@ -89,7 +95,7 @@
           </form>
         </div>
 
-        <div class="cartao">
+        <div class="bloco">
           <h2>Importar planilha</h2>
           <p class="nota">CSV ou Excel exportado do seu sistema. Precisa de uma linha por medição com animal, DEL e produção (parição é opcional).</p>
           <input type="file" id="in-arquivo" accept=".csv,.txt,.xlsx,.xls,.ods">
@@ -110,8 +116,8 @@
         </div>
       </div>
 
-      <div class="cartao">
-        <div class="cartao-topo">
+      <div class="bloco">
+        <div class="bloco-topo">
           <h2>Lançamentos (<span id="n-registros">0</span>)</h2>
           <button id="btn-limpar" class="perigo">Apagar tudo</button>
         </div>
@@ -122,8 +128,8 @@
     <!-- REBANHO -->
     <section id="aba-rebanho" class="aba" hidden>
       <div class="resumo" id="resumo"></div>
-      <div class="cartao">
-        <div class="cartao-topo">
+      <div class="bloco">
+        <div class="bloco-topo">
           <h2>Situação de cada vaca (última medição)</h2>
           <button id="btn-exportar">Baixar CSV</button>
         </div>
@@ -134,7 +140,7 @@
 
     <!-- SOBRE -->
     <section id="aba-sobre" class="aba" hidden>
-      <div class="cartao texto">
+      <div class="bloco texto">
         <h2>O que é</h2>
         <p>As <strong>cartas de lactação</strong> funcionam como as curvas de crescimento do pediatra: em vez de comparar a vaca com uma média, mostram onde ela está na distribuição de produção de vacas no mesmo estágio da lactação. Uma vaca no centil 10 produz menos que 90% das vacas de referência naquele DEL.</p>
 
@@ -152,12 +158,20 @@
         <p>Protótipo de pesquisa, <strong>ainda não validado</strong>. As curvas vêm de poucos rebanhos, com sistemas de produção diferentes dos da maioria das fazendas brasileiras. Use como ilustração do método, não para decisão de manejo. A próxima etapa é ajustar e validar as cartas com bases nacionais amplas.</p>
 
         <h2>Equipe</h2>
-        <p>João Paulo Bonifácio e Nakamura — Universidade Federal de Lavras (UFLA).</p>
+        <ul class="equipe">
+          <li>João Paulo Bonifácio</li>
+          <li>Pedro</li>
+          <li>Luiz Ricardo Nakamura</li>
+        </ul>
+        <p class="nota">Universidade Federal de Lavras (UFLA)</p>
       </div>
     </section>
   </main>
 
-  <footer>Cartas de Lactação · protótipo de pesquisa · software livre</footer>
+  <footer>
+    <span>Cartas de Lactação · protótipo de pesquisa · UFLA</span>
+    <span>Software livre (MIT) · <a href="https://github.com/bonijoao/cartas-lactacao">código-fonte</a></span>
+  </footer>
 
   <script src="vendor/chart.umd.min.js"></script>
   <script src="vendor/xlsx.full.min.js"></script>

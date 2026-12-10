@@ -28,4 +28,4 @@ node --test test/nucleo.test.js
 
 ## Equipe
 
-João Paulo Bonifácio e Nakamura — Universidade Federal de Lavras (UFLA).
+João Paulo Bonifácio, Pedro e Luiz Ricardo Nakamura — Universidade Federal de Lavras (UFLA).

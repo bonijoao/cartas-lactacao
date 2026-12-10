@@ -2,5 +2,5 @@
   "name": "cartas-lactacao",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test test/nucleo.test.js" }
+  "scripts": { "test": "node --test test/nucleo.test.js test/armazenamento.test.js" }
 }
