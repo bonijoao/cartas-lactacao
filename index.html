@@ -3,71 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cartas de Lactação — referência por centis</title>
-  <meta name="description" content="Cartas de referência por centis para a produção diária de leite ao longo da lactação.">
+  <title>Cartas de Lactação</title>
+  <meta name="description" content="Compare a produção diária de leite de cada vaca com curvas de referência por centis.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23fffefb'/%3E%3Cpath d='M4 42 C9 14 16 8 22 10 S36 20 44 25' fill='none' stroke='%232e5b45' stroke-width='5'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="img/gir-faixa.jpg" as="image">
   <link rel="stylesheet" href="css/fontes.css">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-  <header class="cabecalho">
-    <h1>Cartas de Lactação</h1>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>Cartas de Lactação</h1>
+      <button class="ajuda" id="btn-ajuda" type="button">Como começar</button>
+    </div>
   </header>
 
-  <nav class="abas" role="tablist">
-    <button role="tab" data-aba="carta" class="ativa">Carta</button>
-    <button role="tab" data-aba="lancar">Lançar dados</button>
-    <button role="tab" data-aba="rebanho">Meu rebanho <span id="contador-alerta" class="pilula" hidden></span></button>
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button role="tab" data-aba="carta" class="ativa" aria-selected="true">Gráfico</button>
+    <button role="tab" data-aba="lancar" aria-selected="false">Lançar dados</button>
+    <button role="tab" data-aba="rebanho" aria-selected="false">Meu rebanho <span id="contador-alerta" class="pilula" hidden></span></button>
   </nav>
 
   <main>
     <div id="faixa-exemplo" class="faixa" hidden>
-      <span>Você está vendo um <strong>rebanho de exemplo</strong> (6 vacas simuladas).</span>
-      <span><button class="link" id="btn-meus-dados">Usar meus dados</button> · <button class="link" id="btn-sair-exemplo">Remover exemplo</button></span>
+      <span>Estas são <strong>6 vacas de exemplo</strong>, simuladas.</span>
+      <span class="faixa-acoes">
+        <button class="secundario" id="btn-meus-dados">Usar meus dados</button>
+        <button class="secundario" id="btn-sair-exemplo">Tirar o exemplo</button>
+      </span>
     </div>
-    <section class="controles">
-      <label>Rebanho de referência
+
+    <section class="controles" aria-label="Referência">
+      <label>Comparar com
         <select id="sel-rebanho"></select>
       </label>
-      <label>Parição
+      <label>Cria
         <select id="sel-paricao"></select>
       </label>
       <label>Unidade
         <select id="sel-unidade">
           <option value="kg">kg/dia</option>
-          <option value="L">L/dia</option>
+          <option value="L">litros/dia</option>
         </select>
       </label>
-      <p id="info-ref" class="info-ref"></p>
     </section>
 
-    <!-- CARTA -->
+    <!-- GRÁFICO -->
     <section id="aba-carta" class="aba">
       <div class="bloco">
         <div class="bloco-topo">
-          <h2 id="titulo-grafico">Carta de referência</h2>
-          <label class="inline">Destacar animal
-            <select id="sel-animal"><option value="">— nenhum —</option></select>
+          <h2 id="titulo-grafico">Referência</h2>
+          <label class="inline">Seguir a vaca
+            <select id="sel-animal"><option value="">nenhuma</option></select>
           </label>
         </div>
-        <div class="grafico"><canvas id="grafico"></canvas></div>
+        <p id="frase" class="frase" aria-live="polite" hidden></p>
+        <div class="grafico"><canvas id="grafico" aria-label="Gráfico da produção diária das vacas sobre as faixas de referência" role="img"></canvas></div>
         <div class="legenda">
-          <span><i class="f95"></i>C5–C95</span>
-          <span><i class="f90"></i>C10–C90</span>
-          <span><i class="f75"></i>C25–C75</span>
-          <span><i class="med"></i>Mediana (C50)</span>
-          <span class="sep" aria-hidden="true"></span>
-          <span><i class="pt normal"></i>Normal</span>
-          <span><i class="pt alerta"></i>Abaixo do C10</span>
-          <span><i class="pt alerta-forte"></i>Abaixo do C5</span>
-          <span><i class="pt destaque"></i>Acima do C90</span>
+          <span><i class="pt alerta-forte"></i>Muito abaixo</span>
+          <span><i class="pt alerta"></i>Abaixo</span>
+          <span><i class="pt normal"></i>Dentro do esperado</span>
+          <span><i class="pt destaque"></i>Acima</span>
+          <label class="chk"><input type="checkbox" id="chk-outros"> Mostrar o meio (C50) dos outros rebanhos</label>
         </div>
+        <p class="nota explica">A faixa verde mostra onde fica a produção das vacas de referência no mesmo dia de lactação; a linha escura é o meio (C50). <strong>Muito abaixo</strong>: 95 de cada 100 vacas de referência produzem mais que ela (abaixo do C5). <strong>Abaixo</strong>: 90 de cada 100 produzem mais (abaixo do C10). <strong>Acima</strong>: ela produz mais que 90 de cada 100 (acima do C90).</p>
+        <p id="info-ref" class="nota"></p>
         <p id="aviso-outros" class="nota" hidden></p>
         <div id="vazio-carta" class="vazio">
-          Nenhuma vaca lançada ainda. Vá em <a href="#" data-ir="lancar">Lançar dados</a> ou
-          <button class="link" id="btn-exemplo-2">carregue um exemplo</button>.
+          <p>Ainda não tem nenhuma vaca aqui.</p>
+          <p><button class="primario" data-ir="lancar">Lançar dados</button> <button class="secundario" id="btn-exemplo-2">Ver um exemplo</button></p>
         </div>
       </div>
     </section>
@@ -76,50 +86,50 @@
     <section id="aba-lancar" class="aba" hidden>
       <div class="grade-2">
         <div class="bloco">
-          <h2>Lançamento manual</h2>
-          <p class="nota">Para acompanhar dia a dia: informe a vaca, os dias em lactação (DEL) e a produção do dia.</p>
-          <form id="form-registro" class="form">
-            <label>Animal <input id="in-animal" required list="lista-animais" placeholder="ex.: Mimosa ou 1042"></label>
+          <h2>Anotar a produção do dia</h2>
+          <form id="form-registro" class="form" novalidate>
+            <label>Vaca (nome ou número) <input id="in-animal" required list="lista-animais" placeholder="ex.: Mimosa ou 1042" autocomplete="off"></label>
             <datalist id="lista-animais"></datalist>
-            <label>DEL (dias em lactação) <input id="in-dim" required inputmode="numeric" placeholder="ex.: 45"></label>
-            <label>Produção <input id="in-y" required inputmode="decimal" placeholder="ex.: 28,5"></label>
-            <label>Unidade <select id="in-unidade"><option value="kg">kg</option><option value="L">L</option></select></label>
-            <label>Parição (opcional)
-              <select id="in-paricao"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4+</option></select>
+            <label>Dias de lactação (DEL) <input id="in-dim" required inputmode="numeric" placeholder="ex.: 45" autocomplete="off"></label>
+            <label>Produção do dia <input id="in-y" required inputmode="decimal" placeholder="ex.: 28,5" autocomplete="off"></label>
+            <label>Unidade <select id="in-unidade"><option value="kg">kg</option><option value="L">litros</option></select></label>
+            <label>Cria (se souber)
+              <select id="in-paricao"><option value="">não sei</option><option value="1">1ª cria</option><option value="2">2ª cria</option><option value="3">3ª cria</option><option value="4+">4ª ou mais</option></select>
             </label>
             <button type="submit" class="primario">Adicionar</button>
-            <p id="retorno-form" class="retorno" aria-live="polite"></p>
           </form>
+          <p id="retorno-form" class="retorno" aria-live="polite"></p>
         </div>
 
         <div class="bloco">
-          <h2>Importar planilha</h2>
-          <p class="nota">CSV ou Excel exportado do seu sistema. Precisa de uma linha por medição com animal, DEL e produção (parição é opcional).</p>
-          <input type="file" id="in-arquivo" accept=".csv,.txt,.xlsx,.xls,.ods">
+          <h2>Enviar uma planilha</h2>
+          <p class="nota">CSV ou Excel tirado do seu sistema, com uma linha por medição: vaca, DEL e produção. A cria é opcional.</p>
+          <label class="arquivo">
+            <input type="file" id="in-arquivo" accept=".csv,.txt,.xlsx,.xls,.ods">
+            <span>Escolher arquivo…</span>
+          </label>
           <div id="mapa-colunas" hidden>
+            <p class="nota">Confira se cada coluna foi reconhecida certo:</p>
             <div class="form">
-              <label>Coluna do animal <select data-campo="animal"></select></label>
-              <label>Coluna do DEL <select data-campo="dim"></select></label>
-              <label>Coluna da produção <select data-campo="producao"></select></label>
-              <label>Coluna da parição <select data-campo="paricao"></select></label>
-              <label>Unidade da planilha <select id="imp-unidade"><option value="kg">kg</option><option value="L">L</option></select></label>
+              <label>Vaca <select data-campo="animal"></select></label>
+              <label>DEL <select data-campo="dim"></select></label>
+              <label>Produção <select data-campo="producao"></select></label>
+              <label>Cria <select data-campo="paricao"></select></label>
+              <label>Unidade da planilha <select id="imp-unidade"><option value="kg">kg</option><option value="L">litros</option></select></label>
             </div>
             <div class="tabela-rolagem"><table id="previa"></table></div>
             <button id="btn-importar" class="primario">Importar</button>
           </div>
           <p id="retorno-imp" class="retorno" aria-live="polite"></p>
-          <hr>
-          <p class="nota">Sem dados à mão? <button class="link" id="btn-exemplo">Carregar rebanho de exemplo</button> (6 vacas simuladas).</p>
+          <p class="nota sem-dados">Sem dados à mão? <button class="secundario" id="btn-exemplo">Ver um exemplo</button></p>
         </div>
       </div>
 
-      <div class="bloco">
-        <div class="bloco-topo">
-          <h2>Lançamentos (<span id="n-registros">0</span>)</h2>
-          <button id="btn-limpar" class="perigo">Apagar tudo</button>
-        </div>
-        <div class="tabela-rolagem alta"><table id="tab-registros"></table></div>
-      </div>
+      <details class="bloco registros">
+        <summary><h2>Tudo que já foi lançado (<span id="n-registros">0</span>)</h2></summary>
+        <div class="tabela-rolagem alta"><table id="tab-registros" class="cartoes"></table></div>
+        <button id="btn-limpar" class="perigo">Apagar tudo</button>
+      </details>
     </section>
 
     <!-- REBANHO -->
@@ -127,38 +137,46 @@
       <div class="resumo" id="resumo"></div>
       <div class="bloco">
         <div class="bloco-topo">
-          <h2>Situação de cada vaca (última medição)</h2>
-          <button id="btn-exportar">Baixar CSV</button>
+          <h2>Como está cada vaca</h2>
+          <button id="btn-exportar" class="secundario">Baixar planilha</button>
         </div>
-        <div class="tabela-rolagem"><table id="tab-rebanho"></table></div>
-        <p class="nota">Centil = porcentagem de vacas da referência, no mesmo DEL, que produzem menos que ela. Abaixo do C10 vale investigar (saúde, nutrição, manejo).</p>
+        <p class="nota" id="ref-rebanho"></p>
+        <div class="tabela-rolagem"><table id="tab-rebanho" class="cartoes"></table></div>
+        <p class="nota">Vale olhar primeiro as vacas <strong>muito abaixo</strong> e <strong>abaixo</strong>: saúde, comida e manejo. Toque numa vaca para ver a curva dela.</p>
       </div>
     </section>
-
   </main>
+
+  <div id="aviso" class="aviso" role="status" hidden>
+    <span id="aviso-texto"></span>
+    <button class="secundario" id="btn-desfazer">Desfazer</button>
+  </div>
 
   <footer>
     <span>João Paulo Bonifácio, Pedro e Luiz Ricardo Nakamura · UFLA</span>
-    <span>Dados de referência: Palmital/UFLA; Chipre (<a href="https://doi.org/10.5281/zenodo.20068277">Zenodo</a>, CC BY 4.0); Rep. Tcheca (<a href="https://doi.org/10.17632/j42n4x723g.2">Mendeley Data</a>, CC BY 4.0) · <a href="https://github.com/bonijoao/cartas-lactacao">código</a></span>
+    <span>Referências: Palmital/UFLA; Chipre (<a href="https://doi.org/10.5281/zenodo.20068277">Zenodo</a>, CC BY 4.0); Rep. Tcheca (<a href="https://doi.org/10.17632/j42n4x723g.2">Mendeley Data</a>, CC BY 4.0) · <a href="https://github.com/bonijoao/cartas-lactacao">código</a></span>
+    <span>Foto: vacas Gir Leiteiro no campo experimental de Coronel Pacheco (MG), Scott Bauer/USDA-ARS, domínio público.</span>
   </footer>
 
   <dialog id="boas-vindas" aria-labelledby="bv-titulo">
-    <h2 id="bv-titulo">Como você quer começar?</h2>
-    <p class="bv-texto">Prova de conceito: compare a produção diária das vacas com as curvas de referência de três rebanhos.</p>
-    <div class="escolhas">
-      <button class="escolha" data-escolha="exemplo">
-        <strong>Ver um exemplo</strong>
-        <span>Carrega 6 vacas simuladas, uma delas com queda de produção.</span>
-      </button>
-      <button class="escolha" data-escolha="meus">
-        <strong>Usar meus dados</strong>
-        <span>Digite a produção das vacas ou envie uma planilha (CSV ou Excel).</span>
-      </button>
+    <img src="img/gir-dialogo.jpg" alt="Vacas Gir Leiteiro vindo pelo pasto" width="1120" height="481">
+    <div class="bv-corpo">
+      <h2 id="bv-titulo">Como você quer começar?</h2>
+      <p class="bv-texto">Veja se cada vaca está produzindo o esperado para os dias de lactação dela.</p>
+      <div class="escolhas">
+        <button class="escolha" data-escolha="exemplo">
+          <strong>Ver um exemplo</strong>
+          <span>6 vacas simuladas. Uma delas está caindo na produção.</span>
+        </button>
+        <button class="escolha" data-escolha="meus">
+          <strong>Usar meus dados</strong>
+          <span>Anote a produção das vacas ou envie uma planilha.</span>
+        </button>
+      </div>
     </div>
   </dialog>
 
   <script src="vendor/chart.umd.min.js"></script>
-  <script src="vendor/xlsx.full.min.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

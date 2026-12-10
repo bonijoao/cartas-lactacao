@@ -163,3 +163,11 @@ test('rótulo do centil não cruza os limiares de alerta', () => {
   assert.equal(classe(s.p, s.status), 'destaque');
   assert.ok(Number(s.rotulo.replace(',', '.')) > 90, s.rotulo);
 });
+
+test('rótulo do centil é inteiro, sem cruzar os limiares de alerta', () => {
+  assert.equal(centil(ref, 10, 30).rotulo, '50');
+  assert.equal(centil(ref, 10, 30 + 5 * qnorm(0.0497)).rotulo, '4');
+  assert.equal(centil(ref, 10, 30 + 5 * qnorm(0.9004)).rotulo, '91');
+  assert.equal(centil(ref, 10, 30 + 5 * qnorm(0.007)).rotulo, '<1');
+  assert.equal(centil(ref, 10, 30 + 5 * qnorm(0.993)).rotulo, '>99');
+});

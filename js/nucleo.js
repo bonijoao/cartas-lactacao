@@ -53,10 +53,11 @@ export function centil(ref, dim, y) {
   const z0 = qnorm(P[k] / 100), z1 = qnorm(P[k + 1] / 100);
   const w = q[k + 1] > q[k] ? (y - q[k]) / (q[k + 1] - q[k]) : 0.5;
   const p = 100 * pnorm(z0 + w * (z1 - z0));
-  // arredonda para longe da mediana, para o rótulo nunca cruzar os limiares de alerta (5, 10, 90)
-  const casas = p < 10 || p > 90 ? 10 : 1;
-  const v = (p < 50 ? Math.floor(p * casas) : Math.ceil(p * casas)) / casas;
-  return { p, rotulo: fmt(casas === 10 ? v.toFixed(1) : v), status: 'ok' };
+  let rotulo;
+  if (p < 1) rotulo = '<1';
+  else if (p > 99) rotulo = '>99';
+  else rotulo = String(p < 10 ? Math.floor(p) : p > 90 ? Math.ceil(p) : Math.round(p));   // nunca cruza 5, 10 ou 90
+  return { p, rotulo, status: 'ok' };
 }
 
 // Produção correspondente ao centil p (%) no DEL dim; inversa de centil(). p é travado na grade.
