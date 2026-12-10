@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cartas de Lactação — referência por centis</title>
-  <meta name="description" content="Protótipo gratuito de cartas de referência para produção diária de leite por dias em lactação, com modelos GAMLSS.">
+  <meta name="description" content="Cartas de referência por centis para a produção diária de leite ao longo da lactação.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23fffefb'/%3E%3Cpath d='M4 42 C9 14 16 8 22 10 S36 20 44 25' fill='none' stroke='%232e5b45' stroke-width='5'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,19 +13,13 @@
 </head>
 <body>
   <header class="cabecalho">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" fill="#fffefb" stroke="#1f2420" stroke-width="1.5"/><path d="M6 40 C10 16 16 10 22 12 S36 22 42 26" fill="none" stroke="#2e5b45" stroke-width="2.6"/><path d="M6 42 C10 26 16 20 22 22 S36 30 42 33" fill="none" stroke="#2e5b45" stroke-width="1" opacity=".55"/><path d="M6 37 C10 8 16 2 22 4 S36 14 42 18" fill="none" stroke="#2e5b45" stroke-width="1" opacity=".55"/><circle cx="30" cy="30" r="2.6" fill="#b3412f"/></svg>
-    <div>
-      <h1>Cartas de Lactação</h1>
-      <p class="sub">Onde cada vaca está em relação às vacas de referência, dia a dia da lactação</p>
-    </div>
-    <span class="carimbo">Protótipo · não validado</span>
+    <h1>Cartas de Lactação</h1>
   </header>
 
   <nav class="abas" role="tablist">
     <button role="tab" data-aba="carta" class="ativa">Carta</button>
     <button role="tab" data-aba="lancar">Lançar dados</button>
     <button role="tab" data-aba="rebanho">Meu rebanho <span id="contador-alerta" class="pilula" hidden></span></button>
-    <button role="tab" data-aba="sobre">Sobre</button>
   </nav>
 
   <main>
@@ -54,7 +48,6 @@
             <select id="sel-animal"><option value="">— nenhum —</option></select>
           </label>
         </div>
-        <p class="lede">As faixas mostram como a produção das vacas de referência se distribui em cada dia de lactação; a linha escura é a mediana. Os pontos são as suas vacas.</p>
         <div class="grafico"><canvas id="grafico"></canvas></div>
         <div class="legenda">
           <span><i class="f95"></i>C5–C95</span>
@@ -138,39 +131,11 @@
       </div>
     </section>
 
-    <!-- SOBRE -->
-    <section id="aba-sobre" class="aba" hidden>
-      <div class="bloco texto">
-        <h2>O que é</h2>
-        <p>As <strong>cartas de lactação</strong> funcionam como as curvas de crescimento do pediatra: em vez de comparar a vaca com uma média, mostram onde ela está na distribuição de produção de vacas no mesmo estágio da lactação. Uma vaca no centil 10 produz menos que 90% das vacas de referência naquele DEL.</p>
-
-        <h2>Como as curvas foram feitas</h2>
-        <p>Modelos <strong>GAMLSS</strong> (modelos aditivos generalizados para posição, escala e forma) ajustados à produção diária em função dos dias em lactação. Média, dispersão, assimetria e curtose variam suavemente com o DEL (P-splines). Para cada rebanho e parição foram testadas as distribuições Box-Cox Cole-Green, Box-Cox Power Exponential, Box-Cox t e Gama, e usada a de menor AIC. A adequação foi verificada por resíduos quantílicos normalizados, worm plots e calibração dos centis.</p>
-
-        <h2>Bases de referência</h2>
-        <div class="tabela-rolagem"><table id="tab-bases"></table></div>
-        <p class="nota">Palmital/UFLA: rebanho Holandês em ordenha robotizada (Lavras-MG). Chipre: fazenda comercial, dados abertos (Zenodo, <a href="https://doi.org/10.5281/zenodo.20068277">doi:10.5281/zenodo.20068277</a>, CC BY 4.0). Rep. Tcheca: primíparas Holandesas, dados abertos (Mendeley Data, <a href="https://doi.org/10.17632/j42n4x723g.2">doi:10.17632/j42n4x723g.2</a>, CC BY 4.0). Nenhum registro individual é publicado neste site — apenas as curvas ajustadas.</p>
-
-        <h2>Seus dados</h2>
-        <p>Tudo que você lança ou importa fica <strong>só no seu navegador</strong>. Nada é enviado para servidor algum.</p>
-
-        <h2>Limitações</h2>
-        <p>Protótipo de pesquisa, <strong>ainda não validado</strong>. As curvas vêm de poucos rebanhos, com sistemas de produção diferentes dos da maioria das fazendas brasileiras. Use como ilustração do método, não para decisão de manejo. A próxima etapa é ajustar e validar as cartas com bases nacionais amplas.</p>
-
-        <h2>Equipe</h2>
-        <ul class="equipe">
-          <li>João Paulo Bonifácio</li>
-          <li>Pedro</li>
-          <li>Luiz Ricardo Nakamura</li>
-        </ul>
-        <p class="nota">Universidade Federal de Lavras (UFLA)</p>
-      </div>
-    </section>
   </main>
 
   <footer>
-    <span>Cartas de Lactação · protótipo de pesquisa · UFLA</span>
-    <span>Software livre (MIT) · <a href="https://github.com/bonijoao/cartas-lactacao">código-fonte</a></span>
+    <span>João Paulo Bonifácio, Pedro e Luiz Ricardo Nakamura · UFLA</span>
+    <span>Dados de referência: Palmital/UFLA; Chipre (<a href="https://doi.org/10.5281/zenodo.20068277">Zenodo</a>, CC BY 4.0); Rep. Tcheca (<a href="https://doi.org/10.17632/j42n4x723g.2">Mendeley Data</a>, CC BY 4.0) · <a href="https://github.com/bonijoao/cartas-lactacao">código</a></span>
   </footer>
 
   <script src="vendor/chart.umd.min.js"></script>

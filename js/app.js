@@ -53,7 +53,6 @@ async function iniciar() {
 
   montarSeletores();
   ligarEventos();
-  tabelaBases();
   atualizar();
 }
 
@@ -322,11 +321,6 @@ function tabelaRebanho(avaliados) {
     : '<tbody><tr><td class="nota">Nenhuma vaca lançada.</td></tr></tbody>';
 }
 
-function tabelaBases() {
-  const linhas = Object.entries(estado.cartas.refs).map(([, r]) => `<tr><td>${esc(r.rebanho)}</td><td>${esc(r.paricao)}</td>
-    <td class="num">${r.vacas.toLocaleString('pt-BR')}</td><td class="num">${r.registros.toLocaleString('pt-BR')}</td><td>${r.familia}</td><td>${r.unidade}</td></tr>`).join('');
-  $('#tab-bases').innerHTML = `<thead><tr><th>Rebanho</th><th>Parição</th><th class="num">Vacas</th><th class="num">Registros</th><th>Distribuição</th><th>Unidade</th></tr></thead><tbody>${linhas}</tbody>`;
-}
 
 // ---------- entrada de dados ----------
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
