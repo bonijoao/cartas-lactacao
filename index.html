@@ -23,6 +23,10 @@
   </nav>
 
   <main>
+    <div id="faixa-exemplo" class="faixa" hidden>
+      <span>Você está vendo um <strong>rebanho de exemplo</strong> (6 vacas simuladas).</span>
+      <span><button class="link" id="btn-meus-dados">Usar meus dados</button> · <button class="link" id="btn-sair-exemplo">Remover exemplo</button></span>
+    </div>
     <section class="controles">
       <label>Rebanho de referência
         <select id="sel-rebanho"></select>
@@ -137,6 +141,21 @@
     <span>João Paulo Bonifácio, Pedro e Luiz Ricardo Nakamura · UFLA</span>
     <span>Dados de referência: Palmital/UFLA; Chipre (<a href="https://doi.org/10.5281/zenodo.20068277">Zenodo</a>, CC BY 4.0); Rep. Tcheca (<a href="https://doi.org/10.17632/j42n4x723g.2">Mendeley Data</a>, CC BY 4.0) · <a href="https://github.com/bonijoao/cartas-lactacao">código</a></span>
   </footer>
+
+  <dialog id="boas-vindas" aria-labelledby="bv-titulo">
+    <h2 id="bv-titulo">Como você quer começar?</h2>
+    <p class="bv-texto">Prova de conceito: compare a produção diária das vacas com as curvas de referência de três rebanhos.</p>
+    <div class="escolhas">
+      <button class="escolha" data-escolha="exemplo">
+        <strong>Ver um exemplo</strong>
+        <span>Carrega 6 vacas simuladas, uma delas com queda de produção.</span>
+      </button>
+      <button class="escolha" data-escolha="meus">
+        <strong>Usar meus dados</strong>
+        <span>Digite a produção das vacas ou envie uma planilha (CSV ou Excel).</span>
+      </button>
+    </div>
+  </dialog>
 
   <script src="vendor/chart.umd.min.js"></script>
   <script src="vendor/xlsx.full.min.js"></script>

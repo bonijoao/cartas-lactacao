@@ -54,6 +54,7 @@ async function iniciar() {
   montarSeletores();
   ligarEventos();
   atualizar();
+  if (!estado.registros.some(r => !r.exemplo)) $('#boas-vindas').showModal();
 }
 
 const ref = (k = estado.prefs.chave) => estado.cartas.refs[k];
@@ -113,6 +114,24 @@ function ligarEventos() {
   $('#mapa-colunas select[data-campo="producao"]').addEventListener('change', atualizarUnidadeImp);
   $('#btn-exemplo').addEventListener('click', carregarExemplo);
   $('#btn-exemplo-2').addEventListener('click', carregarExemplo);
+  $('#boas-vindas').addEventListener('click', e => {
+    const b = e.target.closest('[data-escolha]');
+    if (e.target === e.currentTarget) { e.currentTarget.close(); return; }   // clique fora da caixa
+    if (!b) return;
+    $('#boas-vindas').close();
+    if (b.dataset.escolha === 'exemplo') carregarExemplo();
+    else { irPara('lancar'); $('#in-animal').focus(); }
+  });
+  $('#btn-sair-exemplo').addEventListener('click', () => {
+    estado.registros = estado.registros.filter(r => !r.exemplo);
+    atualizar();
+  });
+  $('#btn-meus-dados').addEventListener('click', () => {
+    estado.registros = estado.registros.filter(r => !r.exemplo);
+    irPara('lancar');
+    atualizar();
+    $('#in-animal').focus();
+  });
   $('#btn-limpar').addEventListener('click', () => {
     if (!estado.registros.length || !confirm('Apagar todos os lançamentos deste navegador?')) return;
     estado.registros = [];
@@ -169,6 +188,7 @@ function atualizar() {
   grafico(avaliados);
   tabelaRegistros(avaliados);
   tabelaRebanho(avaliados);
+  $('#faixa-exemplo').hidden = !temExemplo();
 }
 
 function infoRef() {

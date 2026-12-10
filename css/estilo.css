@@ -19,6 +19,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -164,6 +165,31 @@ button.x:hover { color: var(--alerta-forte); }
 .kpi.alerta .v { color: var(--alerta); }
 .kpi.destaque .v { color: var(--destaque); }
 
+/* ---------- aviso de exemplo ---------- */
+.faixa {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap;
+  background: #f3ecd9; border: 1px solid #e0d3ae; padding: .55rem .9rem; margin-bottom: 1rem; font-size: .93rem;
+}
+
+/* ---------- boas-vindas ---------- */
+dialog#boas-vindas {
+  width: min(560px, calc(100vw - 2rem)); padding: 1.6rem 1.6rem 1.4rem;
+  background: var(--folha); color: var(--tinta); border: 1px solid var(--fio-forte); border-radius: 6px;
+  box-shadow: 0 18px 40px -12px rgba(31,36,32,.35);
+}
+dialog#boas-vindas::backdrop { background: rgba(31,36,32,.38); }
+dialog#boas-vindas h2 { margin: 0 0 .3rem; font-size: 1.45rem; }
+.bv-texto { margin: 0 0 1.2rem; color: var(--tinta-2); }
+.escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.escolha {
+  display: flex; flex-direction: column; gap: .35rem; text-align: left; padding: 1rem 1.05rem;
+  border: 1px solid var(--fio-forte); border-radius: 4px; background: var(--folha);
+}
+.escolha strong { font-family: var(--serif); font-size: 1.12rem; font-weight: 600; }
+.escolha span { font-size: .9rem; color: var(--tinta-2); line-height: 1.4; }
+.escolha:hover { border-color: var(--pasto); background: var(--pasto-claro); }
+.escolha[data-escolha="exemplo"] { border-color: var(--pasto); }
+
 hr { border: 0; border-top: 1px solid var(--fio); margin: 1.1rem 0; }
 footer {
   max-width: 1180px; margin: 0 auto; padding: 1rem 1.5rem 2rem;
@@ -179,6 +205,7 @@ footer {
   .bloco { padding: 1rem .9rem; }
   .grafico { height: 58vh; }
   .resumo { grid-template-columns: repeat(2, 1fr); }
+  .escolhas { grid-template-columns: 1fr; }
   .kpi:nth-child(3) { border-left: 0; }
   .kpi:nth-child(n+3) { border-top: 1px solid var(--fio); }
 }
