@@ -56,6 +56,19 @@ export function centil(ref, dim, y) {
   return { p, rotulo: fmt(p < 10 || p > 90 ? p.toFixed(1) : Math.round(p)), status: 'ok' };
 }
 
+// Produção correspondente ao centil p (%) no DEL dim; inversa de centil(). p é travado na grade.
+export function quantil(ref, dim, p) {
+  const q = quantisNoDim(ref, dim);
+  if (!q) return null;
+  const P = ref.probs, n = P.length;
+  const pc = Math.min(Math.max(p, P[0]), P[n - 1]);
+  let k = 0;
+  while (k < n - 2 && pc > P[k + 1]) k++;
+  const z0 = qnorm(P[k] / 100), z1 = qnorm(P[k + 1] / 100), z = qnorm(pc / 100);
+  const w = (z - z0) / (z1 - z0);
+  return q[k] + w * (q[k + 1] - q[k]);
+}
+
 // Curvas dos centis do gráfico (C5..C95) ao longo dos DEL da referência.
 export function faixas(ref, cents = [5, 10, 25, 50, 75, 90, 95]) {
   const c = {};
@@ -110,4 +123,30 @@ export function classe(p, status = 'ok') {
   if (p < 10) return 'alerta';
   if (p > 90) return 'destaque';
   return 'normal';
+}
+
+// "1", 2, "3ª", "4+", 7 -> '1'|'2'|'3'|'4+'; inválido -> null.
+export function normalizarParicao(v) {
+  if (v == null) return null;
+  const m = String(v).match(/\d+/);
+  if (!m) return null;
+  const n = Number(m[0]);
+  if (n < 1) return null;
+  return n >= 4 ? '4+' : String(n);
+}
+
+// Carta usada para um registro: a da parição do registro (mesmo rebanho) quando a seleção é por
+// parição e essa carta existe; senão a selecionada. "Todas" vale para todos os registros.
+export function refEfetiva(selecionada, paricao, chaves) {
+  if (!paricao || selecionada.endsWith('_todas')) return selecionada;
+  const k = selecionada.split('_')[0] + '_p' + paricao;
+  return chaves.includes(k) ? k : selecionada;
+}
+
+// Unidade indicada no nome da coluna de produção ('kg' | 'L' | null).
+export function unidadeDoCabecalho(nome) {
+  const n = String(nome).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  if (/(^|[^a-z])kg([^a-z]|$)|quilo/.test(n)) return 'kg';
+  if (/(^|[^a-z])(l|lt|litros?)([^a-z]|$)/.test(n)) return 'L';
+  return null;
 }

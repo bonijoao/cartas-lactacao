@@ -87,3 +87,39 @@ test('classe por centil', () => {
   assert.equal(classe(null, 'acima'), 'destaque');
   assert.equal(classe(null, 'fora'), 'fora');
 });
+
+test('quantil é a inversa de centil', async () => {
+  const { quantil } = await import('../js/nucleo.js');
+  perto(quantil(ref, 10, 50), 30, 0.01);
+  perto(quantil(ref, 10, 95), 30 + 1.645 * 5, 0.05);
+  perto(centil(ref, 20, quantil(ref, 20, 3)).p, 3, 0.05);
+  assert.equal(quantil(ref, DMAX + 5, 50), null);
+  perto(quantil(ref, 10, 0.01), quantil(ref, 10, 0.5), 1e-9); // trava nos extremos
+});
+
+test('normalizarParicao e refEfetiva', async () => {
+  const { normalizarParicao, refEfetiva } = await import('../js/nucleo.js');
+  assert.equal(normalizarParicao('1'), '1');
+  assert.equal(normalizarParicao(2), '2');
+  assert.equal(normalizarParicao('3ª'), '3');
+  assert.equal(normalizarParicao(6), '4+');
+  assert.equal(normalizarParicao('4+'), '4+');
+  assert.equal(normalizarParicao(''), null);
+  assert.equal(normalizarParicao('x'), null);
+  assert.equal(normalizarParicao(0), null);
+  const chaves = ['PAL_todas', 'PAL_p1', 'PAL_p2', 'PAL_p3', 'PAL_p4+', 'CZ_p1'];
+  assert.equal(refEfetiva('PAL_p1', '3', chaves), 'PAL_p3');
+  assert.equal(refEfetiva('PAL_p1', null, chaves), 'PAL_p1');
+  assert.equal(refEfetiva('PAL_todas', '3', chaves), 'PAL_todas');
+  assert.equal(refEfetiva('CZ_p1', '2', chaves), 'CZ_p1');
+});
+
+test('unidadeDoCabecalho lê a unidade do nome da coluna', async () => {
+  const { unidadeDoCabecalho } = await import('../js/nucleo.js');
+  assert.equal(unidadeDoCabecalho('Leite (kg)'), 'kg');
+  assert.equal(unidadeDoCabecalho('Produção (L)'), 'L');
+  assert.equal(unidadeDoCabecalho('litros/dia'), 'L');
+  assert.equal(unidadeDoCabecalho('milk_kg'), 'kg');
+  assert.equal(unidadeDoCabecalho('Leite'), null);
+  assert.equal(unidadeDoCabecalho('Lactação'), null);
+});

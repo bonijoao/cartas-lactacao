@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartas de Lactação — referência por centis</title>
+  <meta name="description" content="Protótipo gratuito de cartas de referência para produção diária de leite por dias em lactação, com modelos GAMLSS.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥛</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <h1>Cartas de Lactação</h1>
+      <p>Compare a produção das suas vacas com curvas de referência por centis</p>
+    </div>
+    <span class="selo">Protótipo · não validado</span>
+  </header>
+
+  <nav class="abas" role="tablist">
+    <button role="tab" data-aba="carta" class="ativa">Carta</button>
+    <button role="tab" data-aba="lancar">Lançar dados</button>
+    <button role="tab" data-aba="rebanho">Meu rebanho <span id="contador-alerta" class="pilula" hidden></span></button>
+    <button role="tab" data-aba="sobre">Sobre</button>
+  </nav>
+
+  <main>
+    <section class="controles">
+      <label>Rebanho de referência
+        <select id="sel-rebanho"></select>
+      </label>
+      <label>Parição
+        <select id="sel-paricao"></select>
+      </label>
+      <label>Unidade
+        <select id="sel-unidade">
+          <option value="kg">kg/dia</option>
+          <option value="L">L/dia</option>
+        </select>
+      </label>
+      <p id="info-ref" class="info-ref"></p>
+    </section>
+
+    <!-- CARTA -->
+    <section id="aba-carta" class="aba">
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2 id="titulo-grafico">Carta de referência</h2>
+          <label class="inline">Destacar animal
+            <select id="sel-animal"><option value="">— nenhum —</option></select>
+          </label>
+        </div>
+        <div class="grafico"><canvas id="grafico"></canvas></div>
+        <div class="legenda">
+          <span><i class="f95"></i>C5–C95</span>
+          <span><i class="f90"></i>C10–C90</span>
+          <span><i class="f75"></i>C25–C75</span>
+          <span><i class="med"></i>Mediana (C50)</span>
+          <span><i class="pt normal"></i>Normal</span>
+          <span><i class="pt alerta"></i>Abaixo do C10</span>
+          <span><i class="pt alerta-forte"></i>Abaixo do C5</span>
+          <span><i class="pt destaque"></i>Acima do C90</span>
+        </div>
+        <p id="aviso-outros" class="nota" hidden></p>
+        <div id="vazio-carta" class="vazio">
+          Nenhuma vaca lançada ainda. Vá em <a href="#" data-ir="lancar">Lançar dados</a> ou
+          <button class="link" id="btn-exemplo-2">carregue um exemplo</button>.
+        </div>
+      </div>
+    </section>
+
+    <!-- LANÇAR -->
+    <section id="aba-lancar" class="aba" hidden>
+      <div class="grade-2">
+        <div class="cartao">
+          <h2>Lançamento manual</h2>
+          <p class="nota">Para acompanhar dia a dia: informe a vaca, os dias em lactação (DEL) e a produção do dia.</p>
+          <form id="form-registro" class="form">
+            <label>Animal <input id="in-animal" required list="lista-animais" placeholder="ex.: Mimosa ou 1042"></label>
+            <datalist id="lista-animais"></datalist>
+            <label>DEL (dias em lactação) <input id="in-dim" required inputmode="numeric" placeholder="ex.: 45"></label>
+            <label>Produção <input id="in-y" required inputmode="decimal" placeholder="ex.: 28,5"></label>
+            <label>Unidade <select id="in-unidade"><option value="kg">kg</option><option value="L">L</option></select></label>
+            <label>Parição (opcional)
+              <select id="in-paricao"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4+</option></select>
+            </label>
+            <button type="submit" class="primario">Adicionar</button>
+            <p id="retorno-form" class="retorno" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="cartao">
+          <h2>Importar planilha</h2>
+          <p class="nota">CSV ou Excel exportado do seu sistema. Precisa de uma linha por medição com animal, DEL e produção (parição é opcional).</p>
+          <input type="file" id="in-arquivo" accept=".csv,.txt,.xlsx,.xls,.ods">
+          <div id="mapa-colunas" hidden>
+            <div class="form">
+              <label>Coluna do animal <select data-campo="animal"></select></label>
+              <label>Coluna do DEL <select data-campo="dim"></select></label>
+              <label>Coluna da produção <select data-campo="producao"></select></label>
+              <label>Coluna da parição <select data-campo="paricao"></select></label>
+              <label>Unidade da planilha <select id="imp-unidade"><option value="kg">kg</option><option value="L">L</option></select></label>
+            </div>
+            <div class="tabela-rolagem"><table id="previa"></table></div>
+            <button id="btn-importar" class="primario">Importar</button>
+          </div>
+          <p id="retorno-imp" class="retorno" aria-live="polite"></p>
+          <hr>
+          <p class="nota">Sem dados à mão? <button class="link" id="btn-exemplo">Carregar rebanho de exemplo</button> (6 vacas simuladas).</p>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2>Lançamentos (<span id="n-registros">0</span>)</h2>
+          <button id="btn-limpar" class="perigo">Apagar tudo</button>
+        </div>
+        <div class="tabela-rolagem alta"><table id="tab-registros"></table></div>
+      </div>
+    </section>
+
+    <!-- REBANHO -->
+    <section id="aba-rebanho" class="aba" hidden>
+      <div class="resumo" id="resumo"></div>
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2>Situação de cada vaca (última medição)</h2>
+          <button id="btn-exportar">Baixar CSV</button>
+        </div>
+        <div class="tabela-rolagem"><table id="tab-rebanho"></table></div>
+        <p class="nota">Centil = porcentagem de vacas da referência, no mesmo DEL, que produzem menos que ela. Abaixo do C10 vale investigar (saúde, nutrição, manejo).</p>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="aba-sobre" class="aba" hidden>
+      <div class="cartao texto">
+        <h2>O que é</h2>
+        <p>As <strong>cartas de lactação</strong> funcionam como as curvas de crescimento do pediatra: em vez de comparar a vaca com uma média, mostram onde ela está na distribuição de produção de vacas no mesmo estágio da lactação. Uma vaca no centil 10 produz menos que 90% das vacas de referência naquele DEL.</p>
+
+        <h2>Como as curvas foram feitas</h2>
+        <p>Modelos <strong>GAMLSS</strong> (modelos aditivos generalizados para posição, escala e forma) ajustados à produção diária em função dos dias em lactação. Média, dispersão, assimetria e curtose variam suavemente com o DEL (P-splines). Para cada rebanho e parição foram testadas as distribuições Box-Cox Cole-Green, Box-Cox Power Exponential, Box-Cox t e Gama, e usada a de menor AIC. A adequação foi verificada por resíduos quantílicos normalizados, worm plots e calibração dos centis.</p>
+
+        <h2>Bases de referência</h2>
+        <div class="tabela-rolagem"><table id="tab-bases"></table></div>
+        <p class="nota">Palmital/UFLA: rebanho Holandês em ordenha robotizada (Lavras-MG). Chipre: fazenda comercial, dados abertos (Zenodo, CC BY 4.0). Rep. Tcheca: primíparas Holandesas, dados abertos (Mendeley Data, CC BY 4.0). Nenhum registro individual é publicado neste site — apenas as curvas ajustadas.</p>
+
+        <h2>Seus dados</h2>
+        <p>Tudo que você lança ou importa fica <strong>só no seu navegador</strong>. Nada é enviado para servidor algum.</p>
+
+        <h2>Limitações</h2>
+        <p>Protótipo de pesquisa, <strong>ainda não validado</strong>. As curvas vêm de poucos rebanhos, com sistemas de produção diferentes dos da maioria das fazendas brasileiras. Use como ilustração do método, não para decisão de manejo. A próxima etapa é ajustar e validar as cartas com bases nacionais amplas.</p>
+
+        <h2>Equipe</h2>
+        <p>João Paulo Bonifácio e Nakamura — Universidade Federal de Lavras (UFLA).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Cartas de Lactação · protótipo de pesquisa · software livre</footer>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
