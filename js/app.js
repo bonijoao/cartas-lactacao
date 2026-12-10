@@ -1,6 +1,6 @@
 import {
   centil, faixas, converter, lerNumero, detectarColunas, classe, quantil, pnorm,
-  normalizarParicao, refEfetiva, unidadeDoCabecalho,
+  normalizarParicao, refEfetiva, unidadeDoCabecalho, decodificarTexto,
 } from './nucleo.js';
 import * as armazenamento from './armazenamento.js';
 
@@ -19,6 +19,7 @@ const estado = { cartas: null, chaves: [], registros: [], prefs: {}, grafico: nu
 // ---------- inicialização ----------
 async function iniciar() {
   const resp = await fetch('data/cartas.json');
+  if (!resp.ok) throw new Error(`não foi possível baixar as curvas (HTTP ${resp.status}). Abra o site por um endereço http(s), não como arquivo local.`);
   estado.cartas = await resp.json();
   for (const r of Object.values(estado.cartas.refs)) r.probs = estado.cartas.probs;
   estado.chaves = Object.keys(estado.cartas.refs);
@@ -36,6 +37,7 @@ async function iniciar() {
 }
 
 const ref = (k = estado.prefs.chave) => estado.cartas.refs[k];
+const nomeRef = r => `${r.rebanho} — ${r.paricao === 'Todas' ? 'todas as parições' : r.paricao === '1' ? 'primíparas' : r.paricao + 'ª parição'}`;
 const prefixo = k => k.split('_')[0];
 
 function montarSeletores() {
@@ -69,9 +71,14 @@ function ligarEventos() {
     const mesma = estado.chaves.find(k => prefixo(k) === p && ref(k).paricao === atual);
     estado.prefs.chave = mesma ?? estado.chaves.find(k => prefixo(k) === p);
     montarParicoes();
+    if (temExemplo()) trocarExemplo();
     atualizar();
   });
-  $('#sel-paricao').addEventListener('change', () => { estado.prefs.chave = $('#sel-paricao').value; atualizar(); });
+  $('#sel-paricao').addEventListener('change', () => {
+    estado.prefs.chave = $('#sel-paricao').value;
+    if (temExemplo()) trocarExemplo();
+    atualizar();
+  });
   $('#sel-unidade').addEventListener('change', () => {
     estado.prefs.unidade = $('#sel-unidade').value;
     $('#in-unidade').value = estado.prefs.unidade;
@@ -149,7 +156,7 @@ function infoRef() {
   const u = estado.prefs.unidade;
   $('#info-ref').innerHTML = `Modelo <strong>${r.familia}</strong> · ${r.vacas.toLocaleString('pt-BR')} vacas · ${r.registros.toLocaleString('pt-BR')} registros · DEL 1 a ${r.dim.length}` +
     (r.unidade !== u ? ` · curva original em ${r.unidade}, convertida (1 L = 1,032 kg)` : '');
-  $('#titulo-grafico').textContent = `${r.rebanho} — ${r.paricao === 'Todas' ? 'todas as parições' : r.paricao === '1' ? 'primíparas' : r.paricao + 'ª parição'}`;
+  $('#titulo-grafico').textContent = nomeRef(r);
 }
 
 function seletorAnimais() {
@@ -304,7 +311,9 @@ function adicionarManual(e) {
   atualizar();
   const a = avaliar(r);
   ret.className = 'retorno ok';
-  ret.textContent = `${animal}, DEL ${fmt(dim, 0)}: centil ${a.c.rotulo} — ${SITUACAO[a.classe]}.`;
+  ret.textContent = a.c.status === 'fora'
+    ? `${animal}, DEL ${fmt(dim, 0)}: fora do intervalo da referência (DEL 1 a ${ref(a.chave).dim.length}).`
+    : `${animal}, DEL ${fmt(dim, 0)}: centil ${a.c.rotulo} — ${SITUACAO[a.classe]}.`;
   $('#in-dim').value = ''; $('#in-y').value = '';
   $('#in-dim').focus();
 }
@@ -342,7 +351,7 @@ async function lerArquivo() {
   try {
     let linhas;
     if (/\.(csv|txt)$/i.test(arq.name)) {
-      linhas = separarCSV((await arq.text()).replace(/^﻿/, ''));
+      linhas = separarCSV(decodificarTexto(await arq.arrayBuffer()));
     } else {
       const wb = XLSX.read(await arq.arrayBuffer(), { type: 'array' });
       linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
@@ -404,8 +413,8 @@ function importar() {
   estado.importacao = null;
 }
 
-// Rebanho de exemplo simulado a partir da própria carta (nenhum dado real).
-function carregarExemplo() {
+// Rebanho de exemplo simulado a partir da própria carta (nenhum dado real), marcado com exemplo: true.
+function gerarExemplo() {
   let s = 20261211;
   const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const normal = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
@@ -424,11 +433,20 @@ function carregarExemplo() {
       e = 0.75 * e + 0.3 * normal();
       const queda = v.queda && d > 100 ? -Math.min(2.4, (d - 100) / 25) : 0;
       const y = quantil(r, d, 100 * pnorm(v.z + queda + e));
-      novos.push({ id: novoId(), animal: v.nome, dim: d, y: Math.round(y * 10) / 10, unidade: r.unidade, paricao: null });
+      novos.push({ id: novoId(), animal: v.nome + ' (exemplo)', dim: d, y: Math.round(y * 10) / 10, unidade: r.unidade, paricao: null, exemplo: true });
     }
   }
-  estado.registros = estado.registros.filter(x => !vacas.some(v => v.nome === x.animal)).concat(novos);
-  estado.prefs.animal = 'Serena';
+  return novos;
+}
+
+const temExemplo = () => estado.registros.some(x => x.exemplo);
+function trocarExemplo() {
+  estado.registros = estado.registros.filter(x => !x.exemplo).concat(gerarExemplo());
+}
+
+function carregarExemplo() {
+  trocarExemplo();
+  estado.prefs.animal = 'Serena (exemplo)';
   irPara('carta');
   atualizar();
 }
@@ -438,7 +456,7 @@ function exportarCSV() {
   const num = (v, d) => Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '';
   const linhas = [['animal', 'paricao', 'DEL', `producao_${u}`, 'referencia', 'centil', 'situacao']];
   for (const a of estado.registros.map(avaliar)) {
-    linhas.push([a.animal, a.paricao ?? '', num(a.dim, 0), num(converter(a.y, a.unidade, u), 2), ref(a.chave).rotulo, a.c.p == null ? a.c.rotulo : num(a.c.p, 1), SITUACAO[a.classe]]);
+    linhas.push([a.animal, a.paricao ?? '', num(a.dim, 0), num(converter(a.y, a.unidade, u), 2), nomeRef(ref(a.chave)), a.c.p == null ? a.c.rotulo : num(a.c.p, 1), SITUACAO[a.classe]]);
   }
   const csv = '﻿' + linhas.map(l => l.map(c => /[;"\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(';')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

@@ -53,7 +53,10 @@ export function centil(ref, dim, y) {
   const z0 = qnorm(P[k] / 100), z1 = qnorm(P[k + 1] / 100);
   const w = q[k + 1] > q[k] ? (y - q[k]) / (q[k + 1] - q[k]) : 0.5;
   const p = 100 * pnorm(z0 + w * (z1 - z0));
-  return { p, rotulo: fmt(p < 10 || p > 90 ? p.toFixed(1) : Math.round(p)), status: 'ok' };
+  // arredonda para longe da mediana, para o rótulo nunca cruzar os limiares de alerta (5, 10, 90)
+  const casas = p < 10 || p > 90 ? 10 : 1;
+  const v = (p < 50 ? Math.floor(p * casas) : Math.ceil(p * casas)) / casas;
+  return { p, rotulo: fmt(casas === 10 ? v.toFixed(1) : v), status: 'ok' };
 }
 
 // Produção correspondente ao centil p (%) no DEL dim; inversa de centil(). p é travado na grade.
@@ -96,11 +99,12 @@ export function lerNumero(v) {
 
 const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
+// [campo, casa, exclui, preferido entre vários candidatos]
 const REGRAS = [
-  ['dim', /(^|[^a-z])(del|dim|dias?|days?)([^a-z]|$)|dias em lacta/],
-  ['producao', /leite|produ|kg|litro|milk|yield/],
-  ['paricao', /paric|lactac|ordem|parity|lactation|parto|numero de partos/],
-  ['animal', /vaca|animal|brinco|(^|[^a-z])id([^a-z]|$)|numero|cow|nome|identif/],
+  ['dim', /(^|[^a-z])(del|dim|dias?|days?)([^a-z]|$)|dias em lacta/, /data|date|idade|seco|aberto|gesta|prenhe/],
+  ['producao', /leite|produ|kg|litro|milk|yield/, /peso|data|date|gordura|proteina|ccs|celula/, /total|dia|diaria|daily/],
+  ['paricao', /paric|lactac|ordem|parity|lactation|parto|numero de partos/, /data|date|dias|previs/],
+  ['animal', /vaca|animal|brinco|(^|[^a-z])id([^a-z]|$)|numero|cow|nome|identif/, /data|date/],
 ];
 
 // Índices das colunas de animal, DEL, produção e parição (null se não achar).
@@ -108,11 +112,20 @@ export function detectarColunas(cabecalho) {
   const nomes = cabecalho.map(semAcento);
   const res = { animal: null, dim: null, producao: null, paricao: null };
   const usados = new Set();
-  for (const [campo, re] of REGRAS) {
-    const i = nomes.findIndex((n, j) => !usados.has(j) && re.test(n));
-    if (i >= 0) { res[campo] = i; usados.add(i); }
+  for (const [campo, casa, exclui, prefere] of REGRAS) {
+    const cand = nomes.map((n, j) => j).filter(j => !usados.has(j) && casa.test(nomes[j]) && !exclui.test(nomes[j]));
+    const i = (prefere && cand.find(j => prefere.test(nomes[j]))) ?? cand[0];
+    if (i !== undefined) { res[campo] = i; usados.add(i); }
   }
   return res;
+}
+
+// Texto de um arquivo: UTF-8 (com ou sem BOM) ou, se inválido, Windows-1252 (CSV do Excel em português).
+export function decodificarTexto(buf) {
+  let t;
+  try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch { t = new TextDecoder('windows-1252').decode(buf); }
+  return t.replace(/^\uFEFF/, '');
 }
 
 export function classe(p, status = 'ok') {
@@ -128,10 +141,12 @@ export function classe(p, status = 'ok') {
 // "1", 2, "3ª", "4+", 7 -> '1'|'2'|'3'|'4+'; inválido -> null.
 export function normalizarParicao(v) {
   if (v == null) return null;
-  const m = String(v).match(/\d+/);
+  const s = String(v).trim();
+  if (/\d[\/\-]\d/.test(s)) return null;   // parece data
+  const m = s.match(/\d+/);
   if (!m) return null;
   const n = Number(m[0]);
-  if (n < 1) return null;
+  if (n < 1 || n > 15) return null;
   return n >= 4 ? '4+' : String(n);
 }
 

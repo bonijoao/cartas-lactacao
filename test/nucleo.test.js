@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  centil, faixas, converter, lerNumero, detectarColunas, classe, qnorm, pnorm,
+  centil, faixas, converter, lerNumero, detectarColunas, classe, qnorm, pnorm, quantil,
 } from '../js/nucleo.js';
 
 const PROBS = [0.5, 1, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 85, 90, 95, 97.5, 99, 99.5];
@@ -122,4 +122,44 @@ test('unidadeDoCabecalho lê a unidade do nome da coluna', async () => {
   assert.equal(unidadeDoCabecalho('milk_kg'), 'kg');
   assert.equal(unidadeDoCabecalho('Leite'), null);
   assert.equal(unidadeDoCabecalho('Lactação'), null);
+});
+
+test('detectarColunas evita armadilhas comuns', () => {
+  const a = detectarColunas(['Vaca', 'Data do parto', 'DEL', 'Leite (kg)']);
+  assert.equal(a.dim, 2); assert.equal(a.producao, 3); assert.equal(a.paricao, null);
+  const b = detectarColunas(['Animal', 'Idade (dias)', 'DEL', 'Leite']);
+  assert.equal(b.dim, 2); assert.equal(b.producao, 3);
+  const c = detectarColunas(['Animal', 'Peso (kg)', 'DEL', 'Leite']);
+  assert.equal(c.producao, 3);
+  const d = detectarColunas(['Vaca', 'DEL', 'Leite manhã', 'Leite tarde', 'Leite total']);
+  assert.equal(d.producao, 4);
+});
+
+test('normalizarParicao rejeita valores absurdos (datas)', async () => {
+  const { normalizarParicao } = await import('../js/nucleo.js');
+  assert.equal(normalizarParicao('12/03/2025'), null);
+  assert.equal(normalizarParicao(45000), null);
+  assert.equal(normalizarParicao(9), '4+');
+});
+
+test('decodificarTexto aceita UTF-8 e Windows-1252', async () => {
+  const { decodificarTexto } = await import('../js/nucleo.js');
+  const utf8 = new TextEncoder().encode('Vaca;Parição\nConceição;2');
+  assert.equal(decodificarTexto(utf8.buffer), 'Vaca;Parição\nConceição;2');
+  const cp1252 = Uint8Array.from([0x50, 0x61, 0x72, 0x69, 0xE7, 0xE3, 0x6F]); // "Parição"
+  assert.equal(decodificarTexto(cp1252.buffer), 'Parição');
+  const bom = Uint8Array.from([0xEF, 0xBB, 0xBF, 0x41]);
+  assert.equal(decodificarTexto(bom.buffer), 'A');
+});
+
+test('rótulo do centil não cruza os limiares de alerta', () => {
+  const r5 = quantil2 => quantil2; // marcador
+  const p = centil(ref, 10, 30 + 5 * qnorm(0.0497));
+  assert.equal(classe(p.p, p.status), 'alerta-forte');
+  assert.ok(Number(p.rotulo.replace(',', '.')) < 5, p.rotulo);
+  const q = centil(ref, 10, 30 + 5 * qnorm(0.0997));
+  assert.ok(Number(q.rotulo.replace(',', '.')) < 10, q.rotulo);
+  const s = centil(ref, 10, 30 + 5 * qnorm(0.9004));
+  assert.equal(classe(s.p, s.status), 'destaque');
+  assert.ok(Number(s.rotulo.replace(',', '.')) > 90, s.rotulo);
 });
